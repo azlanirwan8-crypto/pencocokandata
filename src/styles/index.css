@@ -2353,6 +2353,12 @@ body {
   display: block;
 }
 
+.dashboard-quality-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
 .dashboard-quality-main span {
   margin-top: 0.15rem;
   color: var(--text-secondary, #68707a);

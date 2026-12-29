@@ -1056,6 +1056,17 @@ export const App: React.FC = () => {
 
   const handleApproveSingleAnalystRow = (rowId: string) => {
     setAnalystRows((prev) => {
+      const target = prev.find((r) => r.id === rowId);
+      if (!target) return prev;
+      const blocked = target.kategori === 'TIDAK_ANALISA' || !barisFinalLengkap(target)
+        || target.statusAnalisa === 'ANOMALI' || target.statusAnalisa === 'PERLU_REVIEW'
+        || target.placementStatus === 'REVIEW' || target.placementStatus === 'FALLBACK'
+        || (target.statusAnalisa !== 'MENUNGGU' && !target.is3RoleLengkap)
+        || nyebrangWilayahCabang(target, wilayahCabang);
+      if (blocked) {
+        notify('Baris belum layak masuk Final Data. Periksa status analisa, penempatan, role, dan wilayahnya.', 'warning');
+        return prev;
+      }
       const next = prev.map((r) => (r.id === rowId ? { ...r, isFinalApproved: true } : r));
       setItemDebounced('analyst_results_data', next);
       return next;
@@ -1088,7 +1099,11 @@ export const App: React.FC = () => {
   // Fase 2 dari kandidat master (f2Aktif), bukan dari isi baris, jadi menyetujui fase tanpa
   // menjalankannya menghasilkan Final Data berisi puluhan ribu tanda "-".
   const handleApproveAllAnalystFinal = () => {
-    const lulus = (r: AnalystRow) => r.kategori !== 'TIDAK_ANALISA' && barisFinalLengkap(r);
+    const lulus = (r: AnalystRow) => r.kategori !== 'TIDAK_ANALISA' && barisFinalLengkap(r)
+      && r.statusAnalisa !== 'ANOMALI' && r.statusAnalisa !== 'PERLU_REVIEW'
+      && r.placementStatus !== 'REVIEW' && r.placementStatus !== 'FALLBACK'
+      && (r.statusAnalisa === 'MENUNGGU' || r.is3RoleLengkap)
+      && !nyebrangWilayahCabang(r, wilayahCabang);
     const siap = analystRows.filter(lulus);
     // Gerbang wilayah: kantor yang duduk di luar provinsi/pulau asal data tidak boleh ikut
     // masuk Data Final lewat setujui massal. Kondisi ini sudah lama dihitung kartu anomali
@@ -1097,7 +1112,7 @@ export const App: React.FC = () => {
     const nyebrang = siap.filter((r) => nyebrangWilayahCabang(r, wilayahCabang));
     const idNyebrang = new Set(nyebrang.map((r) => r.id));
     const moving = siap.filter((r) => !idNyebrang.has(r.id)).map((r) => ({ ...r, isFinalApproved: true }));
-    const ditahan = analystRows.filter((r) => r.kategori !== 'TIDAK_ANALISA' && !barisFinalLengkap(r)).length;
+    const ditahan = analystRows.filter((r) => r.kategori !== 'TIDAK_ANALISA' && !lulus(r)).length;
     if (moving.length === 0) {
       const bagian: string[] = [];
       if (ditahan > 0)
@@ -1590,11 +1605,16 @@ export const App: React.FC = () => {
                     </span>
                   </div>
                 </div>
-                {dashboardRekonsiliasi.total === 0 && (
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setActiveTab('working')}>
-                    Buka Data Analyst
-                  </button>
-                )}
+                <div className="dashboard-quality-actions">
+                  {dashboardRekonsiliasi.anomali > 0 && (
+                    <a className="btn btn-outline btn-sm" href="#dashboard-anomali">Lihat Anomali</a>
+                  )}
+                  {dashboardRekonsiliasi.total === 0 && (
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => setActiveTab('working')}>
+                      Buka Data Analyst
+                    </button>
+                  )}
+                </div>
               </div>
               {/* Toolbar Filter Wilayah Dashboard - Mengontrol seluruh metrik, grafik, dan anomali */}
               {wilayahList.length > 0 && (
@@ -1662,6 +1682,11 @@ export const App: React.FC = () => {
                         })}
                       </select>
                     </div>
+                    {dashboardWilayahFilter !== 'ALL' && (
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDashboardWilayahFilter('ALL')}>
+                        Reset
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
