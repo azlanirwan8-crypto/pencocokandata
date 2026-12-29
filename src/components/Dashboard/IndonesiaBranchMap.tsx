@@ -1981,6 +1981,7 @@ export const IndonesiaBranchMap: React.FC<IndonesiaBranchMapProps> = ({
 
       {/* Unified Single-Row Control Toolbar */}
       <div
+        className="bni-map-toolbar"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -1990,7 +1991,6 @@ export const IndonesiaBranchMap: React.FC<IndonesiaBranchMapProps> = ({
           background: '#f8f9fa',
           borderRadius: '6px',
           border: '1px solid #eef1f4',
-          flexWrap: 'wrap',
         }}
       >
         {/* 1. Island / Region Dropdown */}

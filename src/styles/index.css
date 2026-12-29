@@ -2368,6 +2368,8 @@ body {
 
 .dashboard-map-section { min-width: 0; }
 .dashboard-map-section .bni-map-container > div[style*="height: 580px"] { height: 520px !important; }
+.bni-map-toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.bni-map-toolbar > div[style*="flex: 1"] { min-width: 0; }
 
 .dashboard-insight-panel {
   padding: 1rem;
@@ -2482,6 +2484,9 @@ body {
   }
   .dashboard-map-layout { grid-template-columns: 1fr; }
   .dashboard-map-section .bni-map-container > div[style*="height: 580px"] { height: 390px !important; }
+  .bni-map-toolbar { flex-wrap: wrap; overflow-x: visible; }
+  .bni-map-toolbar > div[style*="flex: 1"] { display: none; }
+  .bni-map-toolbar > div[style*="min-width: 220px"] { flex: 1 1 100%; min-width: 100% !important; order: 20; }
 
   .app-topbar {
     min-height: 46px;
