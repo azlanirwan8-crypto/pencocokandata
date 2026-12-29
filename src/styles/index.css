@@ -2368,7 +2368,7 @@ body {
 
 .dashboard-map-section { min-width: 0; }
 .dashboard-map-section .bni-map-container > div[style*="height: 580px"] { height: 520px !important; }
-.bni-map-toolbar { flex-wrap: nowrap; overflow-x: auto; overflow-y: visible; scrollbar-width: thin; }
+.bni-map-toolbar { flex-wrap: wrap; overflow: visible; scrollbar-width: thin; }
 .bni-layer-filter { flex: 0 0 auto; margin: 0 0.15rem; }
 .bni-layer-filter > button { min-height: 32px; }
 .bni-map-toolbar > div[style*="flex: 1"] { min-width: 0; }
