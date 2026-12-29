@@ -176,7 +176,12 @@ export const TrackingMerchantManager: React.FC<TrackingMerchantManagerProps> = (
           <div className="section-title tm-kepala-judul">
             <Radar size={18} />
             <span>Tracking Merchant</span>
+            <span className="tm-readonly-badge">Hanya-baca</span>
           </div>
+          <p className="tm-kepala-keterangan">
+            Cari MID atau nama merchant untuk melihat profil, status, dan riwayat yang sudah tersimpan di cloud.
+            Data tidak dapat diubah dari menu ini.
+          </p>
         </div>
       </div>
 

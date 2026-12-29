@@ -763,6 +763,8 @@ export const KodePosManager: React.FC<KodePosManagerProps> = ({
       {/* Notifications */}
       {successMsg && (
         <div
+          role="status"
+          aria-live="polite"
           style={{
             background: '#e8f7f5',
             color: '#0ab39c',
@@ -791,6 +793,7 @@ export const KodePosManager: React.FC<KodePosManagerProps> = ({
 
       {errorMsg && (
         <div
+          role="alert"
           style={{
             background: '#fff0ee',
             color: '#f06548',

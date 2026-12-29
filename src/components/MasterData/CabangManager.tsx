@@ -578,6 +578,7 @@ export const CabangManager: React.FC<CabangManagerProps> = ({
       {/* Notifications */}
       {errorMsg && (
         <div
+          role="alert"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -597,6 +598,8 @@ export const CabangManager: React.FC<CabangManagerProps> = ({
 
       {successMsg && (
         <div
+          role="status"
+          aria-live="polite"
           style={{
             display: 'flex',
             alignItems: 'center',

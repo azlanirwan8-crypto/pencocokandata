@@ -777,6 +777,10 @@ export const RoleMappingManager: React.FC<RoleMappingManagerProps> = ({
             <p style={{ fontSize: '0.82rem', color: '#878a99', margin: '0.2rem 0 0' }}>
               Daftar Cabang & Outlet BNI se-Indonesia beserta pemetaan peran untuk alur aplikasi Wondr Merchant.
             </p>
+            <p className="role-help-text">
+              Sales = pelaksana; Verifikator = pemeriksa; Penyetuju = pemberi persetujuan.
+              KC adalah cabang utama, sedangkan KCP adalah cabang pembantu/outlet.
+            </p>
           </div>
         </div>
 
@@ -961,6 +965,8 @@ export const RoleMappingManager: React.FC<RoleMappingManagerProps> = ({
       {/* Alert Notifications */}
       {successMsg && (
         <div
+          role="status"
+          aria-live="polite"
           style={{
             background: '#e8f7f5',
             color: '#0ab39c',
@@ -985,6 +991,7 @@ export const RoleMappingManager: React.FC<RoleMappingManagerProps> = ({
 
       {errorMsg && (
         <div
+          role="alert"
           style={{
             background: '#fff0ee',
             color: '#f06548',

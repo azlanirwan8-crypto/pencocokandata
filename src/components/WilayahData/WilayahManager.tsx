@@ -662,6 +662,7 @@ export const WilayahManager: React.FC<WilayahManagerProps> = ({
       {/* Notifications */}
       {error && (
         <div
+          role="alert"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -681,6 +682,8 @@ export const WilayahManager: React.FC<WilayahManagerProps> = ({
 
       {successMsg && (
         <div
+          role="status"
+          aria-live="polite"
           style={{
             display: 'flex',
             alignItems: 'center',

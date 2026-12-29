@@ -858,7 +858,12 @@ export const FinalDataManager: React.FC<FinalDataManagerProps> = ({ rows, onRetu
               ? `${konfirmasi.ids.length.toLocaleString('id-ID')} baris akan keluar dari Final Data dan kembali ke Data Analyst mulai Fase 1 (persetujuan tiap fase dilepas).`
               : `${rows.length.toLocaleString('id-ID')} baris akan dikembalikan ke Data Analyst mulai Fase 1. Final Data akan kosong.`
         }
-        confirmLabel={konfirmasi?.kind === 'delete' || konfirmasi?.kind === 'reset' ? 'Ya, Hapus Permanen' : 'Ya, Lanjutkan'}
+        confirmLabel={
+          konfirmasi?.kind === 'reset' ? 'Ya, Hapus Semua Final'
+            : konfirmasi?.kind === 'delete' ? 'Ya, Hapus Baris'
+              : konfirmasi?.kind === 'return' ? 'Ya, Kembalikan Baris'
+                : 'Ya, Kembalikan Semua'
+        }
         onConfirm={() => {
           if (!konfirmasi) return;
           if (konfirmasi.kind === 'returnAll') onReturnAll();

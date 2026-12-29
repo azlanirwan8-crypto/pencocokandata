@@ -293,6 +293,10 @@ export const AnalystCanvas: React.FC<AnalystCanvasProps> = ({
                 />
               ))}
             </div>
+            <p className="analyst-flow-hint">
+              Jalankan fase, periksa hasil dan antrean manual, lalu setujui fase untuk membuka langkah berikutnya.
+              Baris yang belum terpetakan tetap perlu ditangani dan tidak otomatis masuk Data Final.
+            </p>
           </div>
         </div>
 

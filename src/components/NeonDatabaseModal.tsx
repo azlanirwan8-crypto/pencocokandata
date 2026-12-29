@@ -22,9 +22,7 @@ export const NeonDatabaseModal: React.FC<NeonDatabaseModalProps> = ({
     const status = await checkNeonStatus();
     setNeonStatus(status);
     setIsChecking(false);
-    if (status.connected && onConnectedChange) {
-      onConnectedChange(true);
-    }
+    onConnectedChange?.(status.connected);
   };
 
   useEffect(() => {

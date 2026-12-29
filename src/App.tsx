@@ -79,7 +79,7 @@ export const App: React.FC = () => {
   const [isNeonModalOpen, setIsNeonModalOpen] = useState<boolean>(false);
   const [isSnapshotModalOpen, setIsSnapshotModalOpen] = useState<boolean>(false);
   const [isTargetUploadModalOpen, setIsTargetUploadModalOpen] = useState<boolean>(false);
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>('Baru saja');
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
     try {
       return localStorage.getItem('sidebar_collapsed') === 'true';
@@ -1544,12 +1544,14 @@ export const App: React.FC = () => {
       {/* 2. Main Content Area */}
       <div className="main-content">
         <Topbar
+          activeTab={activeTab}
           isSidebarCollapsed={isSidebarCollapsed}
           onToggleSidebar={toggleSidebar}
           isNeonConnected={isNeonConnected}
           lastSyncedAt={lastSyncedAt}
           onOpenSnapshotModal={() => setIsSnapshotModalOpen(true)}
           onOpenNeonModal={() => setIsNeonModalOpen(true)}
+          onOpenTargetUpload={() => setIsTargetUploadModalOpen(true)}
         />
 
         <main className="page-content">
@@ -1626,47 +1628,68 @@ export const App: React.FC = () => {
                 </div>
               )}
 
-              <MetricCards finalMetrics={finalMetrics} wilayahCount={regionalStats.length} />
+              <nav className="dashboard-jump-nav" aria-label="Navigasi bagian Dashboard">
+                <a href="#dashboard-ringkasan">Ringkasan</a>
+                <a href="#dashboard-peta">Peta</a>
+                <a href="#dashboard-analitik">Analitik</a>
+                <a href="#dashboard-anomali">Anomali</a>
+                <a href="#dashboard-audit">Audit Master</a>
+                <a href="#dashboard-rekap">Rekap</a>
+              </nav>
+
+              <section id="dashboard-ringkasan" className="dashboard-section" aria-label="Ringkasan metrik">
+                <MetricCards finalMetrics={finalMetrics} wilayahCount={regionalStats.length} />
+              </section>
 
               {/* URUTAN KE-2: Peta Tracking Penyebaran Cabang BNI di Indonesia (GIS & Google Maps Direct Link) */}
-              <IndonesiaBranchMap
-                masterRows={masterRows}
-                targetRows={targetRows}
-                finalRows={finalRows}
-                kodePosRows={kodePosMasterRows}
-                trackingRows={trackingRows}
-                selectedWilayah={dashboardWilayahFilter}
-                onNavigateToMaster={() => setActiveTab('master')}
-                onNavigateToEngine={() => {
-                  setActiveTab('working');
-                }}
-              />
+              <section id="dashboard-peta" className="dashboard-section" aria-label="Peta cabang">
+                <IndonesiaBranchMap
+                  masterRows={masterRows}
+                  targetRows={targetRows}
+                  finalRows={finalRows}
+                  kodePosRows={kodePosMasterRows}
+                  trackingRows={trackingRows}
+                  selectedWilayah={dashboardWilayahFilter}
+                  onNavigateToMaster={() => setActiveTab('master')}
+                  onNavigateToEngine={() => {
+                    setActiveTab('working');
+                  }}
+                />
+              </section>
 
               {/* Visual Analisis: Dekomposisi Donut Chart & Kinerja Wilayah */}
-              <RegionalAnalyticsCharts
-                stats={regionalStats}
-                komposisi={dashboardKomposisi}
-                selectedWilayah={dashboardWilayahFilter}
-              />
+              <section id="dashboard-analitik" className="dashboard-section" aria-label="Analitik wilayah">
+                <RegionalAnalyticsCharts
+                  stats={regionalStats}
+                  komposisi={dashboardKomposisi}
+                  selectedWilayah={dashboardWilayahFilter}
+                />
+              </section>
 
               {/* Semua baris anomali Data Final beserta alasannya, per kelas anomali */}
-              <AnomalyDetailCard anomali={anomaliTersaring} totalBarisFinal={dashboardFilteredRows.length} />
+              <section id="dashboard-anomali" className="dashboard-section" aria-label="Anomali Data Final">
+                <AnomalyDetailCard anomali={anomaliTersaring} totalBarisFinal={dashboardFilteredRows.length} />
+              </section>
 
               {/* Visualisasi Data Master Duplikat / Multi-Cabang per Kode Pos */}
-              <MasterDuplicateChart
-                masterHealth={masterHealth}
-                masterRows={masterRows}
-                selectedWilayah={dashboardWilayahFilter}
-                onNavigateToMaster={() => setActiveTab('master')}
-              />
+              <section id="dashboard-audit" className="dashboard-section" aria-label="Audit data master">
+                <MasterDuplicateChart
+                  masterHealth={masterHealth}
+                  masterRows={masterRows}
+                  selectedWilayah={dashboardWilayahFilter}
+                  onNavigateToMaster={() => setActiveTab('master')}
+                />
+              </section>
 
               {/* Rekapitulasi Data Final per Wilayah & Download Laporan Excel/PDF */}
-              <DashboardMatchTable
-                finalRows={finalRows}
-                anomaliIds={anomaliIds}
-                regionalStats={regionalStats}
-                selectedWilayah={dashboardWilayahFilter}
-              />
+              <section id="dashboard-rekap" className="dashboard-section" aria-label="Rekapitulasi Data Final">
+                <DashboardMatchTable
+                  finalRows={finalRows}
+                  anomaliIds={anomaliIds}
+                  regionalStats={regionalStats}
+                  selectedWilayah={dashboardWilayahFilter}
+                />
+              </section>
             </div>
           )}
 

@@ -687,6 +687,8 @@ export const PTENManager: React.FC<PTENManagerProps> = ({
       {/* Alert Notification Toast */}
       {successMsg && (
         <div
+          role="status"
+          aria-live="polite"
           style={{
             background: '#e8f7f5',
             color: '#0ab39c',
@@ -711,6 +713,7 @@ export const PTENManager: React.FC<PTENManagerProps> = ({
 
       {errorMsg && (
         <div
+          role="alert"
           style={{
             background: '#fff0ee',
             color: '#f06548',
