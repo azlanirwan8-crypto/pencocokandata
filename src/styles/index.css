@@ -2368,7 +2368,7 @@ body {
 
 .dashboard-map-section { min-width: 0; }
 .dashboard-map-section .bni-map-container > div[style*="height: 580px"] { height: 520px !important; }
-.bni-map-toolbar { flex-wrap: wrap; overflow: visible; scrollbar-width: thin; }
+.bni-map-toolbar { flex-wrap: nowrap; overflow: visible; scrollbar-width: thin; }
 .bni-layer-filter { flex: 0 0 auto; margin: 0 0.15rem; }
 .bni-layer-filter > button { min-height: 32px; }
 .bni-map-toolbar > div[style*="flex: 1"] { min-width: 0; }
@@ -2510,7 +2510,7 @@ body {
   .dashboard-map-layout { grid-template-columns: 1fr; }
   .dashboard-insight-panel { margin-top: 0; }
   .dashboard-map-section .bni-map-container > div[style*="height: 580px"] { height: 390px !important; }
-  .bni-map-toolbar { flex-wrap: wrap; overflow-x: visible; }
+  .bni-map-toolbar { flex-wrap: nowrap; overflow: visible; }
   .bni-layer-filter { width: 100%; margin: 0; }
   .bni-layer-filter > button { width: 100%; }
   .bni-map-toolbar > div[style*="flex: 1"] { display: none; }
