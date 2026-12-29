@@ -71,7 +71,7 @@ import {
 import { NeonDatabaseModal } from './components/NeonDatabaseModal';
 import { SnapshotModal, type WorkspaceSnapshot } from './components/SnapshotModal';
 import { DEFAULT_WILAYAH_DATA, normalizeWilayahItem } from './utils/defaultWilayah';
-import { Filter } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Filter } from 'lucide-react';
 
 export const App: React.FC = () => {
   const { add: notify } = useNotification();
@@ -628,7 +628,7 @@ export const App: React.FC = () => {
   // dari `primary` (kategori teratas tiap baris). Jumlah per kategori penuh ada di tooltip.
   const dashboardKomposisi = useMemo(() => {
     const perKategori: Record<string, number> = { PULAU: 0, PROVINSI: 0, STATUS: 0, PENEMPATAN: 0, ROLE: 0 };
-    finalAnomali.forEach((a) => {
+    anomaliTersaring.forEach((a) => {
       perKategori[a.primary] = (perKategori[a.primary] || 0) + 1;
     });
     return {
@@ -636,7 +636,7 @@ export const App: React.FC = () => {
       bersih: dashboardFilteredRows.length - dashboardFilteredRows.filter((r) => anomaliIds.has(r.id)).length,
       perKategori,
     };
-  }, [finalAnomali, dashboardFilteredRows, anomaliIds]);
+  }, [anomaliTersaring, dashboardFilteredRows, anomaliIds]);
 
   // Regional Stats untuk widget distribusi wilayah: `matched` = baris bersih,
   // `unmatched` = baris beranomali (definisi yang sama dengan kartu TOTAL ANOMALI).
@@ -664,9 +664,9 @@ export const App: React.FC = () => {
   // ── Metrik Dashboard berbasis DATA FINAL (real, bukan dummy) ──
   // SATUAN = KODE POS (5 digit, distinct), sesuai keputusan Anda.
   const finalMetrics = useMemo(() => {
-    const finalCount = finalRows.length; // jumlah baris Data Final (dipakai sbg keterangan)
+    const finalCount = dashboardFilteredRows.length; // jumlah baris pada lingkup Dashboard aktif
     const normKp = (v: string) => String(v || '').replace(/\D/g, '').slice(0, 5);
-    const finalKodePosSet = new Set(finalRows.map((r) => normKp(r.kodePosPten)).filter(Boolean));
+    const finalKodePosSet = new Set(dashboardFilteredRows.map((r) => normKp(r.kodePosPten)).filter(Boolean));
     const distinctKodePos = finalKodePosSet.size; // kartu "sudah disesuaikan" (kode pos unik)
 
     // Kartu "belum dikerjakan": jika data final kosong/direset, set ke 0.
@@ -687,12 +687,12 @@ export const App: React.FC = () => {
     }
 
     // Kartu anomali: SATU definisi (detectFinalAnomalies), bernilai 0 bila data kosong.
-    const anomali = finalCount > 0 ? finalAnomali.length : 0;
+    const anomali = finalCount > 0 ? anomaliTersaring.length : 0;
 
     // Kartu "kode pos dengan cabang terbanyak" di Data Final.
     const byKode = new Map<string, { count: number; kota: string }>();
     if (finalCount > 0) {
-      for (const r of finalRows) {
+      for (const r of dashboardFilteredRows) {
         const kp = normKp(r.kodePosPten);
         if (!kp) continue;
         const e = byKode.get(kp);
@@ -704,7 +704,18 @@ export const App: React.FC = () => {
     for (const [kp, v] of byKode) if (v.count > top.count) top = { kodePos: kp, count: v.count, kota: v.kota };
 
     return { finalCount, distinctKodePos, totalKodePos, belumDikerjakan, anomali, top };
-  }, [finalRows, kodePosMasterRows, kodePosCount, finalAnomali]);
+  }, [dashboardFilteredRows, kodePosMasterRows, kodePosCount, anomaliTersaring]);
+
+  const dashboardRekonsiliasi = useMemo(() => {
+    const bersih = dashboardFilteredRows.length - anomaliTersaring.length;
+    const totalTerhitung = bersih + anomaliTersaring.length;
+    return {
+      total: dashboardFilteredRows.length,
+      bersih,
+      anomali: anomaliTersaring.length,
+      cocok: totalTerhitung === dashboardFilteredRows.length,
+    };
+  }, [dashboardFilteredRows, anomaliTersaring]);
 
   // ✋ Pembatalan analisa (A4): flag bersama yang dibaca pipeline tiap `tick()`.
   // Hasil run baru ditulis setelah pipeline kembali, jadi membatalkan tidak pernah
@@ -1558,6 +1569,33 @@ export const App: React.FC = () => {
           {/* MENU 1: DASHBOARD (EXECUTIVE OPERATIONAL ANALYST DASHBOARD) */}
           {activeTab === 'dashboard' && (
             <div>
+              <div className="dashboard-page-heading">
+                <div>
+                  <h1>Dashboard Operasional</h1>
+                  <p>Pantau kualitas, distribusi, dan anomali Data Final.</p>
+                </div>
+                <span className="dashboard-scope-badge">
+                  {dashboardWilayahFilter === 'ALL' ? 'Semua Wilayah' : formatWilayahName(dashboardWilayahFilter)}
+                </span>
+              </div>
+              <div className={`dashboard-quality-banner ${dashboardRekonsiliasi.cocok ? 'is-ok' : 'is-warning'}`} role="status">
+                <div className="dashboard-quality-main">
+                  {dashboardRekonsiliasi.cocok ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
+                  <div>
+                    <strong>{dashboardRekonsiliasi.cocok ? 'Rekonsiliasi Dashboard cocok' : 'Rekonsiliasi Dashboard perlu diperiksa'}</strong>
+                    <span>
+                      {dashboardRekonsiliasi.total === 0
+                        ? 'Belum ada Data Final pada lingkup ini.'
+                        : `${dashboardRekonsiliasi.total.toLocaleString('id-ID')} baris = ${dashboardRekonsiliasi.bersih.toLocaleString('id-ID')} bersih + ${dashboardRekonsiliasi.anomali.toLocaleString('id-ID')} anomali.`}
+                    </span>
+                  </div>
+                </div>
+                {dashboardRekonsiliasi.total === 0 && (
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setActiveTab('working')}>
+                    Buka Data Analyst
+                  </button>
+                )}
+              </div>
               {/* Toolbar Filter Wilayah Dashboard - Mengontrol seluruh metrik, grafik, dan anomali */}
               {wilayahList.length > 0 && (
                 <div
@@ -1684,7 +1722,7 @@ export const App: React.FC = () => {
               {/* Rekapitulasi Data Final per Wilayah & Download Laporan Excel/PDF */}
               <section id="dashboard-rekap" className="dashboard-section" aria-label="Rekapitulasi Data Final">
                 <DashboardMatchTable
-                  finalRows={finalRows}
+                  finalRows={dashboardFilteredRows}
                   anomaliIds={anomaliIds}
                   regionalStats={regionalStats}
                   selectedWilayah={dashboardWilayahFilter}

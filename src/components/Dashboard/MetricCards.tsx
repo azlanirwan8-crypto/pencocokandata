@@ -39,7 +39,7 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ finalMetrics, wilayahC
       {/* 1. TOTAL BARIS DATA FINAL */}
       <div className="metric-card blue">
         <div className="metric-header">
-          <span className="metric-title">TOTAL DATA FINAL</span>
+          <span className="metric-title">TOTAL BARIS DATA FINAL</span>
           <div className="metric-icon-bubble">
             <Layers size={14} />
           </div>
@@ -61,7 +61,7 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ finalMetrics, wilayahC
         </div>
         <div className="metric-value"><AnimatedMetricValue value={fm.distinctKodePos} /></div>
         <div className="metric-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ color: '#0ab39c', fontWeight: 600 }}>Kode pos di Data Final</span>
+          <span style={{ color: '#0ab39c', fontWeight: 600 }}>Kode pos unik di Data Final</span>
           <span style={{ color: '#878a99', fontSize: '0.68rem' }}>{fmt(fm.finalCount)} baris</span>
         </div>
       </div>
@@ -86,7 +86,7 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ finalMetrics, wilayahC
       {/* 4. TOTAL ANOMALI (definisi tunggal, sama dgn panel Peta) */}
       <div className="metric-card rose">
         <div className="metric-header">
-          <span className="metric-title">TOTAL ANOMALI</span>
+          <span className="metric-title">TOTAL BARIS ANOMALI</span>
           <div className="metric-icon-bubble">
             <AlertTriangle size={14} />
           </div>
@@ -104,7 +104,7 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ finalMetrics, wilayahC
       {/* 5. KODE POS DENGAN CABANG TERBANYAK */}
       <div className="metric-card purple">
         <div className="metric-header">
-          <span className="metric-title">CABANG TERBANYAK / KODE POS</span>
+          <span className="metric-title">KODE POS DENGAN DATA TERBANYAK</span>
           <div className="metric-icon-bubble">
             <MapPin size={14} />
           </div>
