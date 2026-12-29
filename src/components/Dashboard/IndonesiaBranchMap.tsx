@@ -299,8 +299,7 @@ export const IndonesiaBranchMap: React.FC<IndonesiaBranchMapProps> = ({
   const [showAnomalyPanel, setShowAnomalyPanel] = useState(false);
   const [selectedAnomalyRow, setSelectedAnomalyRow] = useState<AnalystRow | null>(null);
   const [mapInteractionTick, setMapInteractionTick] = useState(0);
-// @ts-ignore: suppress unused setter warning
-  const [showAllMatchMarkers, setShowAllMatchMarkers] = useState(false);
+  const [showAllMatchMarkers] = useState(false);
 
   // Realtime Online Geocoding State
   const [resolvedCoords, setResolvedCoords] = useState<Map<string, GeoLocationResult>>(new Map());

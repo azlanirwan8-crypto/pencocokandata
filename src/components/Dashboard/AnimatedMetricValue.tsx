@@ -18,7 +18,9 @@ export const AnimatedMetricValue: React.FC<{ value: number }> = ({ value }) => {
 
   useEffect(() => {
     if (preferReduzGerak()) {
-      setDisplay(value);
+      // The reduced-motion path still needs to synchronize the displayed
+      // value, but avoid scheduling an update when it is already current.
+      setDisplay((current) => (current === value ? current : value));
       dariRef.current = value;
       return;
     }
