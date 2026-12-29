@@ -2368,7 +2368,9 @@ body {
 
 .dashboard-map-section { min-width: 0; }
 .dashboard-map-section .bni-map-container > div[style*="height: 580px"] { height: 520px !important; }
-.bni-map-toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.bni-map-toolbar { flex-wrap: nowrap; overflow-x: auto; overflow-y: visible; scrollbar-width: thin; }
+.bni-layer-filter { flex: 0 0 auto; margin: 0 0.15rem; }
+.bni-layer-filter > button { min-height: 32px; }
 .bni-map-toolbar > div[style*="flex: 1"] { min-width: 0; }
 
 .dashboard-insight-panel {
@@ -2509,6 +2511,8 @@ body {
   .dashboard-insight-panel { margin-top: 0; }
   .dashboard-map-section .bni-map-container > div[style*="height: 580px"] { height: 390px !important; }
   .bni-map-toolbar { flex-wrap: wrap; overflow-x: visible; }
+  .bni-layer-filter { width: 100%; margin: 0; }
+  .bni-layer-filter > button { width: 100%; }
   .bni-map-toolbar > div[style*="flex: 1"] { display: none; }
   .bni-map-toolbar > div[style*="min-width: 220px"] { flex: 1 1 100%; min-width: 100% !important; order: 20; }
 

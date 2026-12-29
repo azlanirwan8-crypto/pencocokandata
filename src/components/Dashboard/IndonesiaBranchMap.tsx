@@ -2086,7 +2086,7 @@ export const IndonesiaBranchMap: React.FC<IndonesiaBranchMapProps> = ({
         <div style={{ width: '1px', height: '20px', background: '#dee2e6', flexShrink: 0 }} />
 
         {/* 3. Display Filter — Custom Dropdown with Colored Bullets */}
-        <div style={{ position: 'relative' }}>
+        <div className="bni-layer-filter" style={{ position: 'relative' }}>
           {/* Trigger Button */}
           <button
             type="button"
@@ -2104,7 +2104,7 @@ export const IndonesiaBranchMap: React.FC<IndonesiaBranchMapProps> = ({
               color: '#212529',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
-              minWidth: '170px',
+              minWidth: '220px',
               justifyContent: 'space-between',
             }}
           >
@@ -2130,7 +2130,8 @@ export const IndonesiaBranchMap: React.FC<IndonesiaBranchMapProps> = ({
                 borderRadius: '6px',
                 boxShadow: '0 5px 10px rgba(30, 32, 37, 0.12)',
                 zIndex: 2000,
-                minWidth: '230px',
+                width: '280px',
+                maxWidth: 'min(280px, calc(100vw - 2rem))',
                 overflow: 'hidden',
               }}
             >
