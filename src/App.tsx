@@ -153,6 +153,7 @@ export const App: React.FC = () => {
 
   // Filters State
   const [dashboardWilayahFilter, setDashboardWilayahFilter] = useState<string>('ALL');
+  const [dashboardDetailTab, setDashboardDetailTab] = useState<'analitik' | 'anomali' | 'audit' | 'rekap'>('analitik');
 
   // Build In-Memory Hash Map O(1)
   const masterIndex = useMemo(() => {
@@ -1691,68 +1692,42 @@ export const App: React.FC = () => {
                 </div>
               )}
 
-              <nav className="dashboard-jump-nav" aria-label="Navigasi bagian Dashboard">
-                <a href="#dashboard-ringkasan">Ringkasan</a>
-                <a href="#dashboard-peta">Peta</a>
-                <a href="#dashboard-analitik">Analitik</a>
-                <a href="#dashboard-anomali">Anomali</a>
-                <a href="#dashboard-audit">Audit Master</a>
-                <a href="#dashboard-rekap">Rekap</a>
-              </nav>
-
               <section id="dashboard-ringkasan" className="dashboard-section" aria-label="Ringkasan metrik">
                 <MetricCards finalMetrics={finalMetrics} wilayahCount={regionalStats.length} />
               </section>
 
-              {/* URUTAN KE-2: Peta Tracking Penyebaran Cabang BNI di Indonesia (GIS & Google Maps Direct Link) */}
-              <section id="dashboard-peta" className="dashboard-section" aria-label="Peta cabang">
-                <IndonesiaBranchMap
-                  masterRows={masterRows}
-                  targetRows={targetRows}
-                  finalRows={finalRows}
-                  kodePosRows={kodePosMasterRows}
-                  trackingRows={trackingRows}
-                  selectedWilayah={dashboardWilayahFilter}
-                  onNavigateToMaster={() => setActiveTab('master')}
-                  onNavigateToEngine={() => {
-                    setActiveTab('working');
-                  }}
-                />
-              </section>
+              <div className="dashboard-map-layout">
+                <section id="dashboard-peta" className="dashboard-section dashboard-map-section" aria-label="Peta cabang">
+                  <IndonesiaBranchMap
+                    masterRows={masterRows}
+                    targetRows={targetRows}
+                    finalRows={finalRows}
+                    kodePosRows={kodePosMasterRows}
+                    trackingRows={trackingRows}
+                    selectedWilayah={dashboardWilayahFilter}
+                    onNavigateToMaster={() => setActiveTab('master')}
+                    onNavigateToEngine={() => setActiveTab('working')}
+                  />
+                </section>
+                <aside className="dashboard-insight-panel" aria-label="Insight Dashboard">
+                  <h2>Insight Operasional</h2>
+                  <div className="dashboard-insight-stat"><span>Data bersih</span><strong>{(dashboardRekonsiliasi.total - dashboardRekonsiliasi.anomali).toLocaleString('id-ID')}</strong></div>
+                  <div className="dashboard-insight-stat"><span>Anomali</span><strong className={dashboardRekonsiliasi.anomali > 0 ? 'is-danger' : ''}>{dashboardRekonsiliasi.anomali.toLocaleString('id-ID')}</strong></div>
+                  <div className="dashboard-insight-stat"><span>Kualitas</span><strong>{dashboardRekonsiliasi.total ? `${((dashboardRekonsiliasi.bersih / dashboardRekonsiliasi.total) * 100).toFixed(1)}%` : '-'}</strong></div>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setDashboardDetailTab('anomali')}>Buka Analisa Anomali</button>
+                </aside>
+              </div>
 
-              {/* Visual Analisis: Dekomposisi Donut Chart & Kinerja Wilayah */}
-              <section id="dashboard-analitik" className="dashboard-section" aria-label="Analitik wilayah">
-                <RegionalAnalyticsCharts
-                  stats={regionalStats}
-                  komposisi={dashboardKomposisi}
-                  selectedWilayah={dashboardWilayahFilter}
-                />
-              </section>
+              <nav className="dashboard-detail-tabs" aria-label="Detail Dashboard">
+                {([['analitik', 'Analitik'], ['anomali', `Anomali (${anomaliTersaring.length.toLocaleString('id-ID')})`], ['audit', 'Audit Master'], ['rekap', 'Rekap']] as const).map(([tab, label]) => (
+                  <button key={tab} type="button" className={dashboardDetailTab === tab ? 'is-active' : ''} onClick={() => setDashboardDetailTab(tab)} aria-current={dashboardDetailTab === tab ? 'page' : undefined}>{label}</button>
+                ))}
+              </nav>
 
-              {/* Semua baris anomali Data Final beserta alasannya, per kelas anomali */}
-              <section id="dashboard-anomali" className="dashboard-section" aria-label="Anomali Data Final">
-                <AnomalyDetailCard anomali={anomaliTersaring} totalBarisFinal={dashboardFilteredRows.length} />
-              </section>
-
-              {/* Visualisasi Data Master Duplikat / Multi-Cabang per Kode Pos */}
-              <section id="dashboard-audit" className="dashboard-section" aria-label="Audit data master">
-                <MasterDuplicateChart
-                  masterHealth={masterHealth}
-                  masterRows={masterRows}
-                  selectedWilayah={dashboardWilayahFilter}
-                  onNavigateToMaster={() => setActiveTab('master')}
-                />
-              </section>
-
-              {/* Rekapitulasi Data Final per Wilayah & Download Laporan Excel/PDF */}
-              <section id="dashboard-rekap" className="dashboard-section" aria-label="Rekapitulasi Data Final">
-                <DashboardMatchTable
-                  finalRows={dashboardFilteredRows}
-                  anomaliIds={anomaliIds}
-                  regionalStats={regionalStats}
-                  selectedWilayah={dashboardWilayahFilter}
-                />
-              </section>
+              {dashboardDetailTab === 'analitik' && <section className="dashboard-section" aria-label="Analitik wilayah"><RegionalAnalyticsCharts stats={regionalStats} komposisi={dashboardKomposisi} selectedWilayah={dashboardWilayahFilter} /></section>}
+              {dashboardDetailTab === 'anomali' && <section className="dashboard-section" aria-label="Anomali Data Final"><AnomalyDetailCard anomali={anomaliTersaring} totalBarisFinal={dashboardFilteredRows.length} /></section>}
+              {dashboardDetailTab === 'audit' && <section className="dashboard-section" aria-label="Audit data master"><MasterDuplicateChart masterHealth={masterHealth} masterRows={masterRows} selectedWilayah={dashboardWilayahFilter} onNavigateToMaster={() => setActiveTab('master')} /></section>}
+              {dashboardDetailTab === 'rekap' && <section className="dashboard-section" aria-label="Rekapitulasi Data Final"><DashboardMatchTable finalRows={dashboardFilteredRows} anomaliIds={anomaliIds} regionalStats={regionalStats} selectedWilayah={dashboardWilayahFilter} /></section>}
             </div>
           )}
 
