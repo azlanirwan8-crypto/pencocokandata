@@ -1065,6 +1065,9 @@ export const IndonesiaBranchMap: React.FC<IndonesiaBranchMapProps> = ({
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
+    let resizeObserver: ResizeObserver | undefined;
+    let resizeFrame = 0;
+
     if (!mapInstanceRef.current) {
       const canvasRenderer = L.canvas({ padding: 0.5, tolerance: 12 });
       canvasRendererRef.current = canvasRenderer;
@@ -1112,6 +1115,9 @@ export const IndonesiaBranchMap: React.FC<IndonesiaBranchMapProps> = ({
       // Ultra-clean, fast tile layer (Google bila kunci ada, selain itu OSM)
       const tileLayer = getMapTileLayer(tileBawaan(), indonesiaBounds).addTo(map);
       tileLayerRef.current = tileLayer;
+      tileLayer.on('tileerror', () => {
+        notify('Peta dasar gagal memuat sebagian tile. Marker dan data tetap dapat digunakan.', 'warning');
+      });
 
       // Add arcs layer first, then markers layer on top
       const arcsLayer = L.layerGroup().addTo(map);
@@ -1134,7 +1140,22 @@ export const IndonesiaBranchMap: React.FC<IndonesiaBranchMapProps> = ({
       mapInteractionHandlersRef.current = { pauseMarkerRedraw, resumeMarkerRedraw };
     }
 
+    const container = mapContainerRef.current;
+    const invalidate = () => {
+      if (!mapInstanceRef.current) return;
+      mapInstanceRef.current.invalidateSize({ animate: false });
+    };
+    resizeObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(invalidate);
+    });
+    resizeObserver.observe(container);
+    requestAnimationFrame(invalidate);
+    window.setTimeout(invalidate, 250);
+
     return () => {
+      resizeObserver?.disconnect();
+      cancelAnimationFrame(resizeFrame);
       if (mapInstanceRef.current) {
         const handlers = mapInteractionHandlersRef.current;
         if (handlers) {
