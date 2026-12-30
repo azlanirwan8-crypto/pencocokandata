@@ -692,10 +692,13 @@ export async function runKodePosGeoBatch(opts: {
   /** Sekalian kode pos yang pernah dicari tapi tidak ketemu. */
   ulang?: boolean;
 }): Promise<KodePosGeoRunResult | null> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 55_000);
   try {
     const res = await fetch('/api/kodepos-geo?view=run', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
       body: JSON.stringify({
         mode: opts.mode || 'isi',
         jumlah: opts.jumlah || 40,
@@ -712,7 +715,18 @@ export async function runKodePosGeoBatch(opts: {
     return null;
   } catch (err) {
     console.warn('cloud kodepos geo run error:', err);
-    return null;
+    return {
+      diproses: 0,
+      berhasil: 0,
+      gagal: 0,
+      googleTerhenti: false,
+      menunggu: 0,
+      error: err instanceof DOMException && err.name === 'AbortError'
+        ? 'Server geocoding tidak merespons dalam 55 detik. Coba lagi.'
+        : 'Server geocoding gagal menjawab. Coba lagi.',
+    };
+  } finally {
+    window.clearTimeout(timer);
   }
 }
 

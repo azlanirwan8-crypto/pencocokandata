@@ -10,12 +10,11 @@ import {
   Store,
   Users,
   Mail,
-  Radar,
   ChevronDown,
   ChevronRight
 } from 'lucide-react';
 
-export type ActiveTab = 'dashboard' | 'working' | 'final' | 'wilayah' | 'pten' | 'master' | 'mapping_role' | 'kodepos' | 'tracking_merchant';
+export type ActiveTab = 'dashboard' | 'working' | 'final' | 'wilayah' | 'pten' | 'master' | 'mapping_role' | 'kodepos';
 
 interface SidebarProps {
   activeTab: ActiveTab;
@@ -28,7 +27,6 @@ interface SidebarProps {
   ptenCount?: number;
   roleMappingCount?: number;
   kodeposCount?: number;
-  trackingCount?: number;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -42,7 +40,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ptenCount,
   roleMappingCount,
   kodeposCount,
-  trackingCount,
 }) => {
   // Is Data Master submenu expanded?
   const isMasterActive = activeTab === 'master' || activeTab === 'wilayah' || activeTab === 'pten' || activeTab === 'mapping_role' || activeTab === 'kodepos';
@@ -116,23 +113,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span className="nav-item-label">Final Data</span>
             {finalCount !== undefined && finalCount > 0 && (
               <span className="sidebar-badge badge-target">{finalCount.toLocaleString('id-ID')}</span>
-            )}
-          </button>
-
-          {/* 4. Tracking Merchant (menampilkan data tersimpan, hanya-baca) */}
-          <button
-            type="button"
-            className={`sidebar-nav-item ${activeTab === 'tracking_merchant' ? 'active' : ''}`}
-            onClick={() => setActiveTab('tracking_merchant')}
-            id="sidebar-btn-tracking-merchant"
-            title="Tracking Merchant (data tersimpan di cloud)"
-          >
-            <div className="nav-item-icon">
-              <Radar size={17} />
-            </div>
-            <span className="nav-item-label">Tracking Merchant</span>
-            {trackingCount !== undefined && trackingCount > 0 && (
-              <span className="sidebar-badge badge-target">{trackingCount.toLocaleString('id-ID')}</span>
             )}
           </button>
 

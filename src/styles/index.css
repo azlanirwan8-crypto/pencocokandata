@@ -3656,3 +3656,8 @@ body {
     scroll-behavior: auto !important;
   }
 }
+@keyframes geoPreparing {
+  0%, 100% { transform: translateX(-55%); }
+  50% { transform: translateX(210%); }
+}
+

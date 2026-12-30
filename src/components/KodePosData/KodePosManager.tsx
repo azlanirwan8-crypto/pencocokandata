@@ -950,8 +950,16 @@ export const KodePosManager: React.FC<KodePosManagerProps> = ({
             )}
           </div>
           {geoRun.aktif && (
-            <div style={{ marginTop: '0.5rem', height: '5px', background: 'rgba(10, 179, 156, 0.15)', borderRadius: '4px', overflow: 'hidden' }}>
-              <div style={{ width: `${geoRun.persen}%`, height: '100%', background: 'linear-gradient(90deg, #405189, #0ab39c)', transition: 'width .2s' }} />
+            <div style={{ marginTop: '0.5rem', height: '6px', background: 'rgba(10, 179, 156, 0.15)', borderRadius: '4px', overflow: 'hidden' }}>
+              <div
+                style={{
+                  width: geoRun.diproses === 0 ? '38%' : `${geoRun.persen}%`,
+                  height: '100%',
+                  background: 'linear-gradient(90deg, #405189, #0ab39c)',
+                  transition: 'width .3s',
+                  animation: geoRun.diproses === 0 ? 'geoPreparing 1.2s ease-in-out infinite' : undefined,
+                }}
+              />
             </div>
           )}
         </div>

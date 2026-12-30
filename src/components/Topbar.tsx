@@ -32,7 +32,6 @@ export const Topbar: React.FC<TopbarProps> = ({
     master: 'Data Cabang',
     mapping_role: 'Data Mapping Role',
     kodepos: 'Data Kode Pos',
-    tracking_merchant: 'Tracking Merchant',
   };
 
   return (

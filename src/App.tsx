@@ -14,7 +14,6 @@ import { WilayahManager } from './components/WilayahData/WilayahManager';
 import { PTENManager } from './components/PTENData/PTENManager';
 import { RoleMappingManager } from './components/RoleMapping/RoleMappingManager';
 import { KodePosManager } from './components/KodePosData/KodePosManager';
-import { TrackingMerchantManager } from './components/TrackingMerchant/TrackingMerchantManager';
 import { AnalystCanvas } from './components/WorkingEngine/AnalystCanvas';
 import { AnalystResultsGrid } from './components/WorkingEngine/AnalystResultsGrid';
 import { FinalDataManager } from './components/WorkingEngine/FinalDataManager';
@@ -115,7 +114,6 @@ export const App: React.FC = () => {
   const [kodePosCount, setKodePosCount] = useState<number>(0);
   // Tracking Merchant: jumlahnya untuk badge sidebar, barisnya untuk peta Dashboard
   // (klik KC → busur ke merchant di kota yang sama). Isi lengkapnya tetap milik manager.
-  const [trackingMerchantCount, setTrackingMerchantCount] = useState<number>(0);
   const [trackingRows, setTrackingRows] = useState<BarisMerchant[]>([]);
 
   // New Data Analyst 3-Phase Engine State (100% Data Master Driven)
@@ -255,7 +253,6 @@ export const App: React.FC = () => {
 
         // Badge Tracking Merchant = merchant yang tersimpan terakhir di browser ini.
         if (savedTracking && Array.isArray(savedTracking.baris) && savedTracking.baris.length > 0) {
-          setTrackingMerchantCount(new Set(savedTracking.baris.map((b) => b.mid)).size);
           setTrackingRows(savedTracking.baris);
         }
 
@@ -325,7 +322,6 @@ export const App: React.FC = () => {
           // Cloud menang atas angka lokal: tiap sync menulis hasilnya ke sana, jadi badge ini
           // membaca populasi yang sama dengan yang dilihat pengguna lain.
           if (neonTracking.status === 'fulfilled' && neonTracking.value?.baris?.length) {
-            setTrackingMerchantCount(new Set(neonTracking.value.baris.map((b) => b.mid)).size);
             setTrackingRows(neonTracking.value.baris);
           }
 
@@ -1565,7 +1561,6 @@ export const App: React.FC = () => {
         ptenCount={ptenCount}
         roleMappingCount={roleMappingCount}
         kodeposCount={kodePosCount}
-        trackingCount={trackingMerchantCount}
       />
 
       {/* 2. Main Content Area */}
@@ -1860,13 +1855,6 @@ export const App: React.FC = () => {
             />
           )}
 
-          {/* MENU UTAMA: TRACKING MERCHANT (menampilkan data tersimpan, hanya-baca) */}
-          {activeTab === 'tracking_merchant' && (
-            <TrackingMerchantManager
-              onTrackingCountChange={setTrackingMerchantCount}
-              onTrackingRowsChange={setTrackingRows}
-            />
-          )}
         </main>
       </div>
 
