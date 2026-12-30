@@ -689,7 +689,8 @@ const KartuFase: React.FC<KartuFaseProps> = ({
   const terkunciData = pesanKunci.trim().length > 0;
   const sudahBeres = disetujui || dilewati;
   const terkunci = !berjalan && !sudahBeres && !faseSebelumnyaSetuju;
-  const pct = berjalan ? persenJalan : persenReview;
+  // Fase yang dilewati bukan fase yang selesai dianalisa: jangan tampilkan 100%.
+  const pct = dilewati && !berjalan ? 0 : berjalan ? persenJalan : persenReview;
   const status = berjalan
     ? dieksekusi
       ? 'Dieksekusi mesin'
@@ -702,11 +703,17 @@ const KartuFase: React.FC<KartuFaseProps> = ({
         : 'Tidak dicentang — tidak dianalisa'
       : disetujui
         ? 'Berhasil diselesaikan'
-        : pesanKunci
+          : dilewati
+            ? dicentang
+              ? 'Dilewati — sumbernya belum terisi'
+              : 'Dilewati — tidak dianalisa'
+          : pesanKunci
           ? pesanKunci
           : terkunci
             ? `Menunggu Fase ${phase - 1}`
-            : 'Menunggu review';
+            : adaHasil
+              ? 'Analisa selesai · menunggu persetujuan'
+              : 'Menunggu review';
   const warnaTeks = sudahBeres && !berjalan ? (dilewati && !disetujui ? '#878a99' : '#0ab39c') : terkunci ? '#878a99' : aksen;
   const showBar = berjalan || adaHasil;
 
@@ -745,13 +752,13 @@ const KartuFase: React.FC<KartuFaseProps> = ({
             {wajib ? 'WAJIB' : 'OPSIONAL'}
           </span>
         </div>
-        {disetujui && !berjalan ? (
-          <span className="fase-chip-selesai" style={{ fontSize: '0.78rem', color: '#0ab39c', fontWeight: 700, whiteSpace: 'nowrap' }}>
-            ✓ Selesai
-          </span>
-        ) : dilewati && !berjalan ? (
+        {dilewati && !berjalan ? (
           <span className="fase-chip-selesai" style={{ fontSize: '0.78rem', color: '#878a99', fontWeight: 700, whiteSpace: 'nowrap' }}>
             Dilewati
+          </span>
+        ) : disetujui && !berjalan ? (
+          <span className="fase-chip-selesai" style={{ fontSize: '0.78rem', color: '#0ab39c', fontWeight: 700, whiteSpace: 'nowrap' }}>
+            ✓ Selesai
           </span>
         ) : (
           <Ikon size={15} color={warnaTeks} />
