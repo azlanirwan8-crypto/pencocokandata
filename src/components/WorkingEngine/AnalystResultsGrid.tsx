@@ -155,7 +155,7 @@ export const AnalystResultsGrid: React.FC<AnalystResultsGridProps> = ({
   // Pencarian 83 ribu baris: biarkan input langsung, saring di nilai tertunda
   const deferredSearch = useDeferredValue(searchTerm);
   const [statusFilter, setStatusFilter] = useTampilanTersimpan<
-    'ALL' | 'ANOMALI' | 'EXACT_MATCH' | 'HIGH_CONFIDENCE' | 'PENEMPATAN_REVIEW' | 'LINTAS_PROVINSI'
+    'ALL' | 'ANOMALI' | 'EXACT_MATCH' | 'HIGH_CONFIDENCE' | 'PENEMPATAN_REVIEW' | 'LINTAS_PROVINSI' | 'F1_FALLBACK' | 'F1_BEDA' | 'F1_TIDAK_ANALISA'
   >('tampilan.analyst.status', 'ALL');
   // Inner tab pada tiap fase: hasil mesin yang siap disetujui vs yang masih butuh
   // kerja operator. Satu state untuk semua fase — hanya labelnya yang berbeda.
@@ -574,6 +574,9 @@ export const AnalystResultsGrid: React.FC<AnalystResultsGridProps> = ({
       // Predikat yang sama dengan gerbang setujui massal: baris yang tertahan di sana
       // persis baris yang muncul di sini, tanpa angka kedua yang bisa menyimpang.
       if (statusFilter === 'LINTAS_PROVINSI' && !nyebrangWilayahCabang(r, indeksWilayah)) return false;
+      if (statusFilter === 'F1_FALLBACK' && r.placementStatus !== 'FALLBACK') return false;
+      if (statusFilter === 'F1_BEDA' && r.statusPten !== 'DIFFERENT') return false;
+      if (statusFilter === 'F1_TIDAK_ANALISA' && r.kategori !== 'TIDAK_ANALISA') return false;
 
       if (q) {
         const match =
@@ -1393,6 +1396,9 @@ export const AnalystResultsGrid: React.FC<AnalystResultsGridProps> = ({
               {stats.anomalies > 0 && <option value="ANOMALI">Perlu Review / Anomali ({stats.anomalies})</option>}
               {stats.placementReview > 0 && <option value="PENEMPATAN_REVIEW">Penempatan Belum Terverifikasi ({stats.placementReview})</option>}
               {stats.lintasWilayah > 0 && <option value="LINTAS_PROVINSI">Lintas Provinsi ({stats.lintasWilayah})</option>}
+              <option value="F1_FALLBACK">Fase 1 · Blok fallback</option>
+              <option value="F1_BEDA">Fase 1 · Kode pos berbeda</option>
+              <option value="F1_TIDAK_ANALISA">Fase 1 · Kota tidak terpetakan</option>
             </select>
           </div>
 
