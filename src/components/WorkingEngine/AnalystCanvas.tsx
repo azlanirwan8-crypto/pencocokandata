@@ -407,6 +407,23 @@ export const AnalystCanvas: React.FC<AnalystCanvasProps> = ({
           </div>
         </div>
 
+        {(isAnalyzing || progressPercent === 100) && (
+          <div style={{ marginTop: '0.85rem', padding: '0.7rem 0.85rem', borderRadius: '8px', background: isAnalyzing ? '#f1f6ff' : '#effbf8', border: `1px solid ${isAnalyzing ? '#d7e4ff' : '#c9f0e7'}` }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '0.4rem' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: isAnalyzing ? '#405189' : '#087f6d' }}>
+                {isAnalyzing ? `Memproses Fase ${faseBerikutnya}...` : '✓ Analisa selesai'}
+              </span>
+              <span style={{ fontSize: '0.76rem', fontWeight: 800, color: '#495057' }}>{Math.round(progressPercent)}%</span>
+            </div>
+            <div style={{ height: '8px', borderRadius: '8px', overflow: 'hidden', background: isAnalyzing ? '#dce8ff' : '#d5f3ee' }}>
+              <div style={{ width: `${Math.max(0, Math.min(100, progressPercent))}%`, height: '100%', borderRadius: '8px', background: isAnalyzing ? 'linear-gradient(90deg, #405189, #3577f1, #0ab39c)' : '#0ab39c', transition: 'width .35s ease' }} />
+            </div>
+            <div style={{ marginTop: '0.35rem', fontSize: '0.72rem', color: '#6c757d', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {progressMessage || (isAnalyzing ? 'Menyiapkan mesin analisa...' : 'Hasil tersimpan dan siap direview.')}
+            </div>
+          </div>
+        )}
+
       </div>
 
       {/* ────────────────────────────────────────────────────────────────────────── */}
