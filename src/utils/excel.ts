@@ -266,6 +266,21 @@ export async function parseExcelFile<T>(file: File, wilayahSettings?: WilayahSet
             if (matchedWilayah) {
               item['Wilayah'] = matchedWilayah.keterangan || matchedWilayah.namaOutlet || `Wilayah ${matchedWilayah.wilayah || digit2and3}`;
             }
+          } else if (item['Wilayah'] && wSettings.length > 0) {
+            // Beberapa baris master (mis. kantor khusus) tidak memiliki Branch Code.
+            // Tetap sinkronkan Wilayah dari nilai Excel (1/W01/WILAYAH 01) ke label
+            // Master Wilayah, supaya hasilnya konsisten dengan baris yang punya kode.
+            const rawWilayah = String(item['Wilayah']).trim().toUpperCase();
+            const angkaWilayah = rawWilayah.match(/\d+/)?.[0] || '';
+            const matchedWilayah = wSettings.find(w => {
+              const nomor = String(w.wilayah || w.kodeWilayah || '').match(/\d+/)?.[0] || '';
+              const kode = String(w.kodeWilayah || '').replace(/\D/g, '');
+              return rawWilayah === String(w.keterangan || w.namaOutlet || '').trim().toUpperCase() ||
+                (angkaWilayah && (angkaWilayah === nomor || angkaWilayah.padStart(2, '0') === kode.padStart(2, '0')));
+            });
+            if (matchedWilayah) {
+              item['Wilayah'] = matchedWilayah.keterangan || matchedWilayah.namaOutlet || `Wilayah ${matchedWilayah.wilayah}`;
+            }
           }
 
           return item;
