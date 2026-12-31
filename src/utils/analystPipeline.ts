@@ -2500,7 +2500,9 @@ export async function executeAnalystPipeline(
             temuanFase2.push(`cabang terpilih beda pulau (${pulauCabang} vs ${pulauBaris})`);
             penempatanSalah = true;
           }
-          if (r1.tier === 1 && r1.km > batasJarakFase2(meta.cityRawName || meta.finalKotaPten)) {
+          // KIM Aceh adalah pengecualian resmi: penempatan lintas kota dan jarak
+          // jauhnya memang bagian dari aturan bisnis, bukan anomali.
+          if (!aturanAceh && r1.tier === 1 && r1.km > batasJarakFase2(meta.cityRawName || meta.finalKotaPten)) {
             temuanFase2.push(`jarak ${r1.km.toLocaleString('id-ID')} km padahal satu kota — koordinat perlu diperiksa`);
             penempatanSalah = true;
           }
