@@ -36,7 +36,7 @@ import type { ActiveTab } from './components/Sidebar';
 
 import type { MasterRow, TargetRow, WilayahStat, WilayahSetting } from './types';
 import { buildMasterIndex, analyzeMasterHealth } from './utils/matcher';
-import { indeksCabangTerpakaiSampaiFase2, indeksWilayahTerpakaiSampaiFase2 } from './utils/analystUsage';
+import { indeksCabangTerpakaiSampaiFase2, indeksWilayahMasterTerpakaiSampaiFase2 } from './utils/analystUsage';
 import { formatWilayahName, kapital } from './utils/normalizer';
 import { formatWilayahCode } from './utils/excel';
 import type { RoleMappingRecord } from './components/RoleMapping/RoleMappingManager';
@@ -615,8 +615,8 @@ export const App: React.FC = () => {
     [analystRows, finalRows]
   );
   const kunciWilayahTerpakai = useMemo(
-    () => indeksWilayahTerpakaiSampaiFase2(analystRows, finalRows),
-    [analystRows, finalRows]
+    () => indeksWilayahMasterTerpakaiSampaiFase2(wilayahSettings, analystRows, finalRows),
+    [wilayahSettings, analystRows, finalRows]
   );
 
   // Anomali ikut lingkup yang SAME dengan baris yang sedang dilihat. Sengaja disaring

@@ -31,5 +31,33 @@ export function indeksWilayahTerpakaiSampaiFase2(analystRows: readonly Row[], fi
   return set;
 }
 
+/** Wilayah master dicocokkan lewat identitas cabangnya, bukan label wilayah. */
+export function indeksWilayahMasterTerpakaiSampaiFase2(
+  wilayahRows: readonly Row[], analystRows: readonly Row[], finalRows: readonly Row[]
+) {
+  const sumber = [...finalRows, ...analystRows.filter((r) => hidup(r) && r.fase2Approved)];
+  const cabang = new Set<string>();
+  for (const r of sumber) for (const k of cabangKeys(r)) cabang.add(k);
+  const out = new Set<string>();
+  for (const w of wilayahRows) {
+    if ([...cabangKeys(w)].some((k) => cabang.has(k))) out.add(norm(w.wilayah));
+  }
+  return out;
+}
+
+function cabangKeys(r: Row): string[] {
+  const clean = (v: unknown) => norm(v).replace(/\s+/g, ' ');
+  const valid = (v: string) => Boolean(v && v !== '-' && v !== '0');
+  const bc = clean(r.branchCode || r['Branch Code']);
+  const kc = clean(r.kodeCabang || r['Kode Cabang']);
+  const outlet = clean(r.namaOutlet || r['Nama Outlet'] || r.Cabang);
+  const alamat = clean(r.alamat || r.ALAMAT);
+  const keys: string[] = [];
+  if (valid(bc)) keys.push(`bc:${bc}`);
+  if (valid(kc) && !keys.includes(`bc:${kc}`)) keys.push(`bc:${kc}`);
+  if (outlet && alamat) keys.push(`oa:${outlet}|${alamat}`);
+  return keys;
+}
+
 export const statusDariIndeks = (value: unknown, index: ReadonlySet<string>) =>
   index.has(norm(value)) ? 'Digunakan' : 'Belum digunakan';
