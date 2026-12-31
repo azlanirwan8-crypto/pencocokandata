@@ -2355,7 +2355,12 @@ export async function executeAnalystPipeline(
   // Jarak jauh itu wajar di kabupaten luas — ambang mutlak 16 km yang lama membuat
   // hampir semua baris masuk antrean manual. Yang masih layak dipaksa periksa hanya
   // jarak mustahil untuk cabang yang katanya satu kota: itu gejala koordinat salah.
-  const JARAK_MUSTAHIL_KM = 150;
+  // Ambang berbasis tipe daerah: kabupaten bisa luas, tetapi jarak puluhan km
+  // di kota tetap perlu dicek. Jarak di atas ambang menjadi temuan Fase 2.
+  const batasJarakFase2 = (namaDaerah: string): number => {
+    const n = String(namaDaerah || '').toUpperCase();
+    return /\bKABUPATEN\b|\bKAB\.?\b/.test(n) ? 60 : 25;
+  };
 
   // Hitung total baris yang akan diekspansi untuk pelaporan progress yang akurat dan mulus
   let totalKelurahanToProcess = 0;
@@ -2495,7 +2500,7 @@ export async function executeAnalystPipeline(
             temuanFase2.push(`cabang terpilih beda pulau (${pulauCabang} vs ${pulauBaris})`);
             penempatanSalah = true;
           }
-          if (r1.tier === 1 && r1.km > JARAK_MUSTAHIL_KM) {
+          if (r1.tier === 1 && r1.km > batasJarakFase2(meta.cityRawName || meta.finalKotaPten)) {
             temuanFase2.push(`jarak ${r1.km.toLocaleString('id-ID')} km padahal satu kota — koordinat perlu diperiksa`);
             penempatanSalah = true;
           }
