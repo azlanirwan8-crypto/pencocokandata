@@ -2329,7 +2329,7 @@ export const AnalystResultsGrid: React.FC<AnalystResultsGridProps> = ({
                                     <span style={{ padding: '0.1rem 0.38rem', borderRadius: '3px', fontSize: '0.67rem', fontWeight: 700, background: isKcUnit ? 'rgba(64,81,137,0.11)' : 'rgba(41,156,219,0.11)', color: isKcUnit ? '#405189' : '#299cdb', flexShrink: 0 }}>
                                       {isKcUnit ? 'Cabang Utama (KC)' : 'Outlet (KCP)'}
                                     </span>
-                                    {r.fase2JarakKm > 0 && (
+                                    {typeof r.fase2JarakKm === 'number' && r.fase2JarakKm > 0 && (
                                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem', fontSize: '0.67rem', fontWeight: 600, color: '#0d9488', background: 'rgba(13,148,136,0.08)', padding: '0.08rem 0.32rem', borderRadius: '3px', flexShrink: 0 }} title="Estimasi jarak dari kelurahan data ini ke cabang">
                                         <MapPin size={9} /> {Number(r.fase2JarakKm).toLocaleString('id-ID')} km
                                       </span>

@@ -1103,7 +1103,9 @@ export const App: React.FC = () => {
   // Fase 2 dari kandidat master (f2Aktif), bukan dari isi baris, jadi menyetujui fase tanpa
   // menjalankannya menghasilkan Final Data berisi puluhan ribu tanda "-".
   const handleApproveAllAnalystFinal = () => {
-    const lulus = (r: AnalystRow) => r.kategori !== 'TIDAK_ANALISA' && barisFinalLengkap(r)
+    const lulus = (r: AnalystRow) => r.kategori !== 'TIDAK_ANALISA'
+      && r.fase1Approved && r.fase2Approved && (r.fase3Approved || r.fase3Dilewati)
+      && barisFinalLengkap(r)
       && r.statusAnalisa !== 'ANOMALI' && r.statusAnalisa !== 'PERLU_REVIEW'
       && r.placementStatus !== 'REVIEW' && r.placementStatus !== 'FALLBACK'
       && (r.statusAnalisa === 'MENUNGGU' || r.is3RoleLengkap)
@@ -1348,6 +1350,12 @@ export const App: React.FC = () => {
   const handleApproveAnalystFase = (fase: 1 | 2 | 3) => {
     const baru = analystRows.map((r) => {
       if (r.kategori === 'TIDAK_ANALISA') return r; // perlu koreksi manual, jangan ikut disetujui otomatis
+      const manual = fase === 1
+        ? !!r.perluManual
+        : fase === 2
+          ? r.fase2Status === 'PERLU_MANUAL'
+          : r.statusAnalisa === 'ANOMALI' || r.statusAnalisa === 'PERLU_REVIEW';
+      if (manual) return r;
       if (fase === 1) return { ...r, fase1Approved: true };
       if (fase === 2) return { ...r, fase2Approved: true };
       return { ...r, fase3Approved: true };

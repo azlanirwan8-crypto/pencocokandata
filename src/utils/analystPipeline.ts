@@ -61,9 +61,9 @@ export interface AnalystRow {
   alamat: string;
   fase2Approved: boolean;
   /** Peringkat jarak (km) baris INI ke cabang terpilih (model jarak administratif). */
-  fase2JarakKm: number;
+  fase2JarakKm?: number;
   /** 1 = cabang sekota, 2 = sepulau/seprovinsi, 3 = di luar provinsi target. */
-  fase2Tier: 1 | 2 | 3;
+  fase2Tier?: 1 | 2 | 3;
   /** Alasan baris ini perlu diputuskan manual di Fase 2 (kosong = hasil mesin mantap). */
   fase2Temuan: string[];
   /**

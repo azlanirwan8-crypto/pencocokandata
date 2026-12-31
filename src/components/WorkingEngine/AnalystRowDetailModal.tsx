@@ -278,7 +278,7 @@ export const AnalystRowDetailModal: React.FC<Props> = ({ row, nomor, datiII, kod
               }
               blokHasil={
                 <>
-                  <KartuItem label="Jarak Administratif" highlight nilai={r.fase2JarakKm > 0 ? `${r.fase2JarakKm.toLocaleString('id-ID')} km` : '0 km'} />
+                  <KartuItem label="Jarak Administratif" highlight nilai={typeof r.fase2JarakKm === 'number' && r.fase2JarakKm > 0 ? `${r.fase2JarakKm.toLocaleString('id-ID')} km` : '-'} />
                   <KartuItem label="Tingkat Cakupan" nilai={r.fase2Tier === 1 ? 'Tier 1 — Sekota' : r.fase2Tier === 3 ? 'Tier 3 — Luar Provinsi' : r.fase2Tier ? 'Tier 2 — Seprovinsi' : '-'} />
                   <KartuItem label="Sumber Penempatan" nilai={r.fase2Sumber} />
                   <KartuItem label="Status Fase 2" nilai={r.fase2Status} />

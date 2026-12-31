@@ -21,7 +21,7 @@ export type TitikKodePos = Record<string, { lat: number; lng: number; sumber?: s
 
 /** Sumber koordinat yang bukan kantor sungguhan: pusat wilayah / titik aman Jakarta. */
 export function sumberPerkiraan(source: GeoLocation['source']): boolean {
-  return source === 'wilayah_centroid' || source === 'default';
+  return source === 'kodepos_data' || source === 'wilayah_centroid' || source === 'default' || source === 'esri' || source === 'osm';
 }
 
 export interface PlottedBranchPin {
@@ -508,7 +508,7 @@ export function clusterMasterRowsForMap(
       totalTargetCount += kt.total;
     }
 
-    const isOnline = coords.source === 'google' || coords.source === 'esri' || coords.source === 'osm';
+    const isOnline = coords.source === 'google';
 
     pins.push({
       id: `pin_${key}_${first['Sandi Cabang'] || first.Sandi || first['Kode Cabang'] || Math.random().toString(36).slice(2, 7)}`,

@@ -1519,7 +1519,7 @@ export const IndonesiaBranchMap: React.FC<IndonesiaBranchMapProps> = ({
     const originGroups = groupTargetOriginsForMap(auditRows, resolvedCoords);
     // Semua titik asal data matched ikut digambar. Yang bukan hasil geocode nyata
     // (pusat wilayah / default) tetap tampil tapi ditandai "perkiraan" agar jujur.
-    const APPROX_SOURCES = new Set(['wilayah_centroid', 'default']);
+    const APPROX_SOURCES = new Set(['kodepos_data', 'wilayah_centroid', 'default', 'esri', 'osm']);
     const visibleGroups = isIsolated ? originGroups : originGroups.slice(0, 24);
     const allArcEndpoints: [number, number][] = [destCoords];
 
