@@ -1430,6 +1430,9 @@ export const AnalystResultsGrid: React.FC<AnalystResultsGridProps> = ({
             berpindah-pindah saat berganti tab. Sekarang strip segmented: ikon lucide,
             angka di dalam badge, dan tombol konteks di kanan sehingga tab diam di tempat. */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div style={{ width: '100%', fontSize: '0.72rem', color: '#878a99', marginBottom: '-0.35rem' }}>
+            Angka pada tab fase adalah baris yang menunggu persetujuan. Di dalam fase, <strong style={{ color: '#0ab39c' }}>Berhasil</strong> adalah baris otomatis yang siap disetujui; <strong style={{ color: '#d68b0c' }}>Perlu Validasi Manual</strong> hanya baris yang ditahan karena anomali atau bukti penempatan kurang.
+          </div>
           <div
             role="tablist"
             aria-label="Pilih kelompok baris"
