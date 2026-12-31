@@ -51,6 +51,7 @@ interface PTENManagerProps {
   kodePosRows?: KodePosRow[];
   /** Data Final — sumber Status Pakai: kode pos PTEN yang muncul di sana sudah dipakai. */
   finalRows?: AnalystRow[];
+  analystRows?: AnalystRow[];
   onPtenCountChange?: (count: number) => void;
 }
 
@@ -71,6 +72,7 @@ export const PTENManager: React.FC<PTENManagerProps> = ({
   targetRows = [],
   kodePosRows = [],
   finalRows = [],
+  analystRows = [],
   onPtenCountChange,
 }) => {
   const { add: notify } = useNotification();
@@ -188,7 +190,10 @@ export const PTENManager: React.FC<PTENManagerProps> = ({
   // ── Status Pakai: diturunkan dari Data Final, tidak disimpan di baris PTEN ──
   // Kode pos yang muncul di Data Final sudah dipakai hasil analisa yang selesai;
   // yang belum muncul tetap "Belum digunakan". Sel dan ekspor membaca Set yang sama.
-  const indeksPtenTerpakai = useMemo(() => indeksKodePosPtenTerpakai(finalRows), [finalRows]);
+  const indeksPtenTerpakai = useMemo(() => indeksKodePosPtenTerpakai([
+    ...finalRows,
+    ...analystRows.filter((r) => r.kategori !== 'TIDAK_ANALISA' && r.fase1Approved),
+  ]), [finalRows, analystRows]);
   const barisPtenTerpakai = useMemo(
     () => himpunPtenTerpakai(ptenList, indeksPtenTerpakai),
     [ptenList, indeksPtenTerpakai]

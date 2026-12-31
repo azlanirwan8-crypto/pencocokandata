@@ -36,7 +36,7 @@ import type { ActiveTab } from './components/Sidebar';
 
 import type { MasterRow, TargetRow, WilayahStat, WilayahSetting } from './types';
 import { buildMasterIndex, analyzeMasterHealth } from './utils/matcher';
-import { indeksCabangTerpakai } from './utils/cabangUsage';
+import { indeksCabangTerpakaiSampaiFase2, indeksWilayahTerpakaiSampaiFase2 } from './utils/analystUsage';
 import { formatWilayahName, kapital } from './utils/normalizer';
 import { formatWilayahCode } from './utils/excel';
 import type { RoleMappingRecord } from './components/RoleMapping/RoleMappingManager';
@@ -610,7 +610,14 @@ export const App: React.FC = () => {
   // "Status Pakai" sebuah cabang diturunkan dari Data Final: kantor yang tertulis di
   // sana sudah dipakai hasil analisa. Dihitung sekali di sini supaya badge di tabel
   // Data Cabang dan penghitungnya memakai angka yang sama.
-  const kunciCabangTerpakai = useMemo(() => indeksCabangTerpakai(finalRows), [finalRows]);
+  const kunciCabangTerpakai = useMemo(
+    () => indeksCabangTerpakaiSampaiFase2(analystRows, finalRows),
+    [analystRows, finalRows]
+  );
+  const kunciWilayahTerpakai = useMemo(
+    () => indeksWilayahTerpakaiSampaiFase2(analystRows, finalRows),
+    [analystRows, finalRows]
+  );
 
   // Anomali ikut lingkup yang SAME dengan baris yang sedang dilihat. Sengaja disaring
   // lewat id `dashboardFilteredRows`, bukan lewat kunci wilayah lagi: filter 'ALL' punya
@@ -1820,6 +1827,7 @@ export const App: React.FC = () => {
           {activeTab === 'wilayah' && (
             <WilayahManager
               initialSettings={wilayahSettings}
+              wilayahTerpakai={kunciWilayahTerpakai}
               onSettingsSaved={(newSettings) => {
                 setWilayahSettings(newSettings);
                 setItem('wilayah_settings', newSettings);
@@ -1834,6 +1842,7 @@ export const App: React.FC = () => {
               masterRows={masterRows}
               kodePosRows={kodePosMasterRows}
               finalRows={finalRows}
+              analystRows={analystRows}
               onPtenCountChange={(count) => setPtenCount(count)}
             />
           )}

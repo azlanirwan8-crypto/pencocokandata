@@ -33,15 +33,18 @@ import { DEFAULT_WILAYAH_DATA, normalizeWilayahItem } from '../../utils/defaultW
 import { loadWilayahFromNeon, saveWilayahToNeon, checkNeonStatus } from '../../utils/neonSync';
 import { useNotification } from '../Notification/NotificationContext';
 import { DialogPanel } from '../BaseModal';
+import { statusDariIndeks } from '../../utils/analystUsage';
 
 interface WilayahManagerProps {
   initialSettings?: WilayahSetting[];
   onSettingsSaved?: (newSettings: WilayahSetting[]) => void;
+  wilayahTerpakai?: ReadonlySet<string>;
 }
 
 export const WilayahManager: React.FC<WilayahManagerProps> = ({
   initialSettings,
   onSettingsSaved,
+  wilayahTerpakai = new Set<string>(),
 }) => {
   const { add: notify } = useNotification();
   const [settings, setSettings] = useState<WilayahSetting[]>(() => {
@@ -338,11 +341,12 @@ export const WilayahManager: React.FC<WilayahManagerProps> = ({
   // Export to Excel
   const handleExportExcel = () => {
     const kolom = [
-      'Wilayah', 'Sandi Cabang', 'Branch Code', 'Kode Cabang', 'Nama Outlet', 'Status Outlet',
+      'Wilayah', 'Status Pakai', 'Sandi Cabang', 'Branch Code', 'Kode Cabang', 'Nama Outlet', 'Status Outlet',
       'ALAMAT', 'KODE POS', 'Kelurahan', 'Kecamatan', 'Dati II', 'Provinsi', 'Telp',
     ];
     const exportData = settings.map((item) => ({
       Wilayah: item.wilayah,
+      'Status Pakai': statusDariIndeks(item.wilayah, wilayahTerpakai),
       'Sandi Cabang': item.sandiCabang,
       'Branch Code': item.branchCode,
       'Kode Cabang': item.kodeCabang,
@@ -785,6 +789,7 @@ export const WilayahManager: React.FC<WilayahManagerProps> = ({
               <tr>
                 <th style={{ width: '40px', textAlign: 'center' }}>No</th>
                 <th style={{ width: '70px', textAlign: 'center' }}>Wilayah</th>
+                <th style={{ width: '105px', textAlign: 'center' }}>Status Pakai</th>
                 <th style={{ width: '85px', textAlign: 'center' }}>Sandi Cabang</th>
                 <th style={{ width: '95px', textAlign: 'center' }}>Branch Code</th>
                 <th style={{ width: '80px', textAlign: 'center' }}>Kode Cabang</th>
@@ -841,6 +846,12 @@ export const WilayahManager: React.FC<WilayahManagerProps> = ({
                           }}
                         >
                           {item.wilayah}
+                        </span>
+                      </td>
+
+                      <td style={{ textAlign: 'center' }}>
+                        <span className={`badge ${wilayahTerpakai.has(String(item.wilayah || '').trim().toUpperCase()) ? 'badge-success' : 'badge-secondary'}`}>
+                          {statusDariIndeks(item.wilayah, wilayahTerpakai)}
                         </span>
                       </td>
 
